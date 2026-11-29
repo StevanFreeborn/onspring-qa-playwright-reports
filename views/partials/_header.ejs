@@ -10,6 +10,16 @@
     </button>
   </div>
   <div class="right-header">
+    <% if (locals.reportLinks) { %>
+    <div class="header-report-links">
+      <% if (reportLinks.playwright) { %>
+      <a class="nav-link" href="<%= reportLinks.playwright %>">Playwright Report</a>
+      <% } %>
+      <% if (reportLinks.performance) { %>
+      <a class="nav-link" href="<%= reportLinks.performance %>">Performance Report</a>
+      <% } %>
+    </div>
+    <% } %>
     <% if (locals.user && user.roles.includes('user')) { %>
     <a class="nav-link" href="/reports">Reports</a>
     <% } %>

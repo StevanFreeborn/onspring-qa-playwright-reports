@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "envName": "QA",
+    "maxParallel": "15",
+    "bucketMinutes": 1,
+    "metricFiles": 2
+  },
+  "summary": {
+    "totalRequests": 120,
+    "errorRequests": 2,
+    "errorRatePct": 1.7,
+    "runStartIso": "2026-11-28T00:00:00.000Z",
+    "runEndIso": "2026-11-28T00:12:00.000Z",
+    "durationMinutes": 12,
+    "peakActiveShards": 4,
+    "peakReqPerMin": 20,
+    "ttfb": {
+      "avg": 40,
+      "p50": 35,
+      "p90": 60,
+      "p95": 80,
+      "p99": 100,
+      "max": 150
+    },
+    "total": {
+      "avg": 50,
+      "p50": 45,
+      "p90": 70,
+      "p95": 90,
+      "p99": 110,
+      "max": 160
+    }
+  },
+  "buckets": [],
+  "endpoints": [],
+  "slowestRequests": []
+}

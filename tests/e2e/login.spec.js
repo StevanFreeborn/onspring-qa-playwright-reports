@@ -122,7 +122,7 @@ test.describe('Login', () => {
     await loginButton.click();
 
     await expect(page).toHaveURL('/');
-    await expect(heading).toHaveText(/Playwright Reports/);
+    await expect(heading).toHaveText(/QA Reports/);
   });
 
   test('it should redirect to index view when login succeeds for user with admin role', async ({
@@ -141,7 +141,7 @@ test.describe('Login', () => {
     await loginButton.click();
 
     await expect(page).toHaveURL('/');
-    await expect(heading).toHaveText(/Playwright Reports/);
+    await expect(heading).toHaveText(/QA Reports/);
   });
 
   test('it should redirect logged in user with no role to index view when they navigate to login page', async ({

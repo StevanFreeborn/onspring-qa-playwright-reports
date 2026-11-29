@@ -52,6 +52,38 @@ main {
   flex-wrap: wrap;
 }
 
+.report-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.report-links a {
+  text-decoration: none;
+}
+
+.report-links a:hover,
+.report-links a:focus-visible {
+  text-decoration: underline;
+}
+
+.report-link-separator,
+.report-date,
+.perf-metrics {
+  color: var(--color-fg-muted);
+}
+
+.report-date {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.perf-metrics {
+  font-size: 0.75rem;
+}
+
 .hidden {
   display: none;
 }

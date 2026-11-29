@@ -50,23 +50,36 @@
         </div>
       </div>
       <div class="chip-header">
-        <h2>🎭 Playwright Reports</h2>
+        <h2>QA Reports</h2>
       </div>
       <div class="chip-body chip-body-no-insets">
         <% if (reports && reports.length) { %>
         <div class="test-wrapper">
           <% reports.forEach(report => { %>
           <div class="test-file-test" data-environment="<%= report.environment %>" data-status="<%= report.status %>" data-workflow="<%= report.workflow %>" data-date="<%= report.date %>">
-            <a href="/reports/<%= report.path %>/">
-              Playwright Report <span class="report-date" data-date-in-ms="<%= report.date %>"><%= new Date(report.date).toLocaleString() %></span>
-            </a>
+            <div class="report-links">
+              <a href="/reports/<%= report.path %>/" aria-label="Playwright report">🎭 Playwright</a>
+              <% if (report.hasPerformanceReport) { %>
+              <span class="report-link-separator" aria-hidden="true">·</span>
+              <a href="/reports/<%= report.path %>/perf-report.html" aria-label="Performance report">📈 Performance</a>
+              <span class="report-link-separator" aria-hidden="true">·</span>
+              <a href="/reports/<%= report.path %>/perf-summary.json" aria-label="Performance summary JSON">{ } JSON</a>
+              <% } %>
+              <span class="report-date" data-date-in-ms="<%= report.date %>"><%= new Date(report.date).toLocaleString() %></span>
+            </div>
             <div class="label-container">
               <% Object.keys(report).forEach(key => { %>
-              <% if (report[key] && key !== 'path' && key !== 'date') { %>
+              <% if (report[key] && typeof report[key] === 'string' && !['path', 'date', 'hasPerformanceReport', 'performance'].includes(key)) { %>
               <span class="label <%= key.toLowerCase() %> <%= report[key].toLowerCase() %>"><%= key %>: <%= report[key] %></span>
               <% } %>
               <% }) %>
             </div>
+            <% if (report.performance) { %>
+            <span class="perf-metrics">
+              TTFB p50 <strong><%= report.performance.ttfbP50 ?? '—' %></strong>ms ·
+              p95 <strong><%= report.performance.ttfbP95 ?? '—' %></strong>ms
+            </span>
+            <% } %>
           </div>
           <% }) %>
         </div>

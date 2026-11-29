@@ -56,12 +56,15 @@ test.describe('Index', () => {
     await expect(userWithNoRole).toHaveURL('/');
   });
 
-  test('it should display the playwright reports', async ({
+  test('it should display the reports heading', async ({
     userWithUserRole,
   }) => {
     await userWithUserRole.goto('/');
 
-    const heading = userWithUserRole.getByText(/Playwright Reports/);
+    const heading = userWithUserRole.getByRole('heading', {
+      name: 'QA Reports',
+      exact: true,
+    });
 
     await expect(heading).toBeVisible();
   });

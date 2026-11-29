@@ -176,7 +176,7 @@ describe('GET /reports/:name', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.text).toContain('Onspring QA Reports');
-    expect(fs.existsSync).toHaveBeenCalledTimes(1);
+    expect(fs.existsSync).toHaveBeenCalledTimes(2);
     expect(fs.readFileSync).toHaveBeenCalledTimes(1);
   });
 
@@ -201,7 +201,141 @@ describe('GET /reports/:name', () => {
     expect(response.text).toContain('Not Found');
     expect(fs.existsSync).toHaveBeenNthCalledWith(
       1,
-      path.join(process.cwd(), reportPath)
+      path.join(process.cwd(), 'reports', 'does-not-exist')
     );
+  });
+});
+
+describe('GET /reports/:name performance artifacts', () => {
+  /** @type {AuthUser} */
+  let authUserWithNoRole;
+  /** @type {AuthUser} */
+  let authTestUserWithUserRole;
+  const testReportName = '1700262676280-QA-success-Playwright_Tests-63-1';
+  let reportDir;
+
+  beforeAll(async () => {
+    const newUserWithNoRole = {
+      email: `new.test+${Date.now()}@test.com`,
+      password: testPassword,
+    };
+
+    await prismaClient.user.create({
+      data: {
+        email: newUserWithNoRole.email,
+        passwordHash: hashedTestPassword,
+      },
+    });
+
+    authUserWithNoRole = await logInAsUser({
+      app: testApp,
+      user: newUserWithNoRole,
+    });
+    authTestUserWithUserRole = await logInAsUser({
+      app: testApp,
+      user: testUser,
+    });
+
+    reportDir = path.join(process.cwd(), 'reports', testReportName);
+    fs.mkdirSync(reportDir, { recursive: true });
+    fs.copyFileSync(
+      path.join(
+        process.cwd(),
+        'tests',
+        'integration',
+        'testReports',
+        'index.html'
+      ),
+      path.join(reportDir, 'index.html')
+    );
+    fs.copyFileSync(
+      path.join(
+        process.cwd(),
+        'tests',
+        'integration',
+        'testReports',
+        'perf-report.html'
+      ),
+      path.join(reportDir, 'perf-report.html')
+    );
+    fs.copyFileSync(
+      path.join(
+        process.cwd(),
+        'tests',
+        'integration',
+        'testReports',
+        'perf-summary.json'
+      ),
+      path.join(reportDir, 'perf-summary.json')
+    );
+  }, SETUP_HOOKS_TIMEOUT);
+
+  afterAll(() => {
+    fs.rmSync(reportDir, { recursive: true, force: true });
+  }, SETUP_HOOKS_TIMEOUT);
+
+  test('it should redirect to /login if user is not logged in', async () => {
+    const perfReportPath = `/reports/${testReportName}/perf-report.html`;
+    const response = await request(testApp).get(perfReportPath);
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe(
+      `/login?redirect=${encodeURIComponent(perfReportPath)}`
+    );
+  });
+
+  test('it should return 403 status code if user is not authorized', async () => {
+    const response = await request(testApp)
+      .get(`/reports/${testReportName}/perf-report.html`)
+      .set('Cookie', [authUserWithNoRole.sessionCookie]);
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  test('it should serve the perf report with the shared header and a link back', async () => {
+    const response = await request(testApp)
+      .get(`/reports/${testReportName}/perf-report.html`)
+      .set('Cookie', [authTestUserWithUserRole.sessionCookie]);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.text).toContain('Web Server Performance Report');
+    expect(response.text).toContain('Onspring QA Reports');
+    expect(response.text).toContain('href="index.html"');
+    expect(response.text).toContain(
+      `content="${authTestUserWithUserRole.csrfToken}"`
+    );
+    expect(response.text).toContain('/css/report-header.css');
+    expect(response.text).toContain('/js/nav.js');
+    expect(response.text).not.toContain('/css/playwright.css');
+    expect(response.text).not.toContain('/css/main.css');
+    expect(response.text).not.toContain('<title>QA Playwright Reports</title>');
+  });
+
+  test('it should add a link to the perf report in the Playwright report', async () => {
+    const response = await request(testApp)
+      .get(`/reports/${testReportName}/`)
+      .set('Cookie', [authTestUserWithUserRole.sessionCookie]);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.text).toContain('href="perf-report.html"');
+    expect(response.text).toContain('Performance Report');
+  });
+
+  test('it should serve perf-summary.json as JSON', async () => {
+    const response = await request(testApp)
+      .get(`/reports/${testReportName}/perf-summary.json`)
+      .set('Cookie', [authTestUserWithUserRole.sessionCookie]);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.body.summary.ttfb.p50).toBe(35);
+  });
+
+  test('it should not serve files outside the reports directory', async () => {
+    const response = await request(testApp)
+      .get('/reports/foo/../../package.json')
+      .set('Cookie', [authTestUserWithUserRole.sessionCookie]);
+
+    expect(response.statusCode).toBe(404);
   });
 });

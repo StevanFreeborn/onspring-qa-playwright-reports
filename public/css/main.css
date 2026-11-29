@@ -106,6 +106,12 @@ main {
   background-color: var(--color-canvas-subtle);
 }
 
+.header-report-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .logout-button {
   border: 0;
   background: var(--cta-color);
@@ -155,6 +161,10 @@ main {
     flex-shrink: 0;
     width: 100%;
     text-align: right;
+  }
+
+  .header-report-links {
+    flex-direction: column;
   }
 
   .nav-link {

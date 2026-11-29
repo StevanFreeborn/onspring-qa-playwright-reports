@@ -1,0 +1,121 @@
+/* Scoped styles for the shared header injected into standalone perf reports.
+   These must not affect the perf report's own inline styles. */
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  flex-shrink: 0;
+  color: #e6edf3;
+}
+
+.header-container h1 {
+  font-size: 1.5rem;
+}
+
+.header-container a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-container button {
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.header-container .left-header,
+.header-container .right-header,
+.header-container .header-report-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-container .header-report-links {
+  gap: 0.5rem;
+}
+
+.header-container .nav-link {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 3px;
+  border: 1px solid #30363d;
+}
+
+.header-container .nav-link:hover {
+  background-color: #161b22;
+}
+
+.header-container .logout-button {
+  border: 0;
+  background: #f7941d;
+  color: #ffffff;
+  padding: 7.5px 15px;
+  border-radius: 3px;
+  max-width: max-content;
+}
+
+.header-container #toggle {
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .header-container {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .header-container .left-header {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .header-container .right-header {
+    overflow: hidden;
+    height: 0;
+    transition: all 1s ease-in;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 0;
+  }
+
+  .header-container #toggle {
+    display: block;
+  }
+
+  .header-container .show {
+    height: max-content;
+  }
+
+  .header-container .right-header > * {
+    flex-shrink: 0;
+    width: 100%;
+    text-align: right;
+  }
+
+  .header-container .header-report-links {
+    flex-direction: column;
+  }
+
+  .header-container .nav-link {
+    border: none;
+  }
+
+  .header-container .nav-link:last-of-type {
+    margin-bottom: 0.5rem;
+  }
+
+  .header-container .logout-button {
+    margin-right: 10px;
+    margin-bottom: 0.75rem;
+  }
+}

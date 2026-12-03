@@ -13,6 +13,7 @@ import { createSession } from './auth/session.js';
 import * as authController from './controllers/auth.js';
 import * as homeController from './controllers/home.js';
 import * as reportsController from './controllers/reports.js';
+import * as trendsController from './controllers/trends.js';
 import { clientErrorHandler } from './errors/client.js';
 import { errorHandler, notFoundHandler } from './errors/server.js';
 import { logErrors } from './logging/logger.js';
@@ -110,6 +111,13 @@ export function createApp({ context }) {
     authController.ensureAuthenticated,
     authController.ensureAuthorized('user'),
     homeController.getIndexView
+  );
+
+  app.get(
+    '/trends',
+    authController.ensureAuthenticated,
+    authController.ensureAuthorized('user'),
+    trendsController.getTrendsView
   );
 
   app.get(

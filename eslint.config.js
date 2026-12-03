@@ -11,6 +11,7 @@ export default [
     ignores: [
       'node_modules/',
       'reports/',
+      'public/js/vendor/',
       'playwright-report/',
       'test-results/',
       'coverage/',

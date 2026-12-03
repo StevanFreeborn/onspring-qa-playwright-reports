@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<%- include('../partials/_head', { title: locals.title, styles: locals.styles, scripts: locals.scripts, classicScripts: locals.classicScripts }) %>
+
+<body>
+
+  <%- include('../partials/_header') %>
+
+  <main>
+    <div class="trends-intro">
+      <h2>Test Trends</h2>
+      <p>Track pass rates, failures, flakiness, and duration across published test runs.</p>
+    </div>
+
+    <form class="chip trends-filters" method="get" action="/trends">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="environmentFilter">Environment</label>
+          <select name="environment" id="environmentFilter">
+            <option value="all" <%= filters.environment === 'all' ? 'selected' : '' %>>All</option>
+            <% options.environments.forEach(environment => { %>
+            <option value="<%= environment %>" <%= filters.environment === environment ? 'selected' : '' %>><%= environment %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="workflowFilter">Workflow</label>
+          <select name="workflow" id="workflowFilter">
+            <option value="all" <%= filters.workflow === 'all' ? 'selected' : '' %>>All</option>
+            <% options.workflows.forEach(workflow => { %>
+            <option value="<%= workflow %>" <%= filters.workflow === workflow ? 'selected' : '' %>><%= workflow %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="projectFilter">Project</label>
+          <select name="project" id="projectFilter">
+            <option value="all" <%= filters.project === 'all' ? 'selected' : '' %>>All</option>
+            <% options.projects.forEach(project => { %>
+            <option value="<%= project %>" <%= filters.project === project ? 'selected' : '' %>><%= project %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="startDateFilter">Start Date</label>
+          <input type="date" name="start" id="startDateFilter" value="<%= filters.start %>">
+        </div>
+        <div class="filter-group">
+          <label for="endDateFilter">End Date</label>
+          <input type="date" name="end" id="endDateFilter" value="<%= filters.end %>">
+        </div>
+        <div class="filter-group checkbox-group">
+          <label for="includePRFilter">Pull requests</label>
+          <span class="checkbox-row">
+            <input type="checkbox" name="includePR" id="includePRFilter" value="true" <%= filters.includePR ? 'checked' : '' %>>
+            <label for="includePRFilter">Include PR runs</label>
+          </span>
+        </div>
+        <div class="filters-actions">
+          <button type="submit" class="apply-filters">Apply</button>
+          <a href="/trends" class="clear-filters">Clear</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="trends-notes">
+      <% if (!filters.includePR) { %>
+      <p>Pull request runs are excluded. Enable <strong>Include PR runs</strong> to show them.</p>
+      <% } %>
+      <p><%= excludedProjectsNote %></p>
+      <% if (unavailableCount > 0) { %>
+      <p class="trends-warning"><%= unavailableCount %> run<%= unavailableCount === 1 ? '' : 's' %> could not be read because no summary data was available.</p>
+      <% } %>
+    </div>
+
+    <% if (runs.length === 0) { %>
+    <div class="chip">
+      <div class="chip-header">
+        <h2>No trend data yet</h2>
+      </div>
+      <div class="chip-body">
+        <p>No published runs match the selected filters.</p>
+        <p>New runs publish a compact <code>test-summary.json</code>. Older runs are read from the report embedded in each published Playwright report.</p>
+      </div>
+    </div>
+    <% } else { %>
+    <section class="trend-metrics" aria-label="Latest run summary">
+      <div class="metric-card">
+        <span class="metric-label">Runs</span>
+        <span class="metric-value"><%= metrics.runCount %></span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Latest pass rate</span>
+        <span class="metric-value <%= metrics.latestPassRate !== null && metrics.latestPassRate < 90 ? 'metric-bad' : 'metric-good' %>">
+          <%= metrics.latestPassRate === null ? '—' : `${metrics.latestPassRate}%` %>
+        </span>
+        <% if (metrics.passRateDelta !== null) { %>
+        <span class="metric-detail <%= metrics.passRateDelta < 0 ? 'metric-bad' : 'metric-good' %>">
+          <%= metrics.passRateDelta >= 0 ? '+' : '' %><%= metrics.passRateDelta %> pts vs previous
+        </span>
+        <% } %>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Overall pass rate</span>
+        <span class="metric-value"><%= metrics.overallPassRate === null ? '—' : `${metrics.overallPassRate}%` %></span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Failing tests</span>
+        <span class="metric-value <%= metrics.failingTests > 0 ? 'metric-bad' : 'metric-good' %>"><%= metrics.failingTests %></span>
+        <span class="metric-detail">failing in the latest run</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Flaky tests</span>
+        <span class="metric-value <%= metrics.flakyTests > 0 ? 'metric-warn' : 'metric-good' %>"><%= metrics.flakyTests %></span>
+        <span class="metric-detail">at least once</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Unique tests</span>
+        <span class="metric-value"><%= metrics.uniqueTests %></span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Latest duration</span>
+        <span class="metric-value">
+          <%= metrics.latestRun && metrics.latestRun.durationMinutes !== null ? `${metrics.latestRun.durationMinutes} min` : '—' %>
+        </span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Latest run</span>
+        <span class="metric-value metric-run">
+          <% if (metrics.latestRun) { %>
+          <a href="/reports/<%= metrics.latestRun.path %>/">#<%= metrics.latestRun.runNumber ?? '—' %><%= metrics.latestRun.runAttempt && metrics.latestRun.runAttempt !== '1' ? `.${metrics.latestRun.runAttempt}` : '' %></a>
+          <% } else { %>
+          —
+          <% } %>
+        </span>
+        <span class="metric-detail">
+          <% if (metrics.latestRun) { %>
+          <span data-date-in-ms="<%= metrics.latestRun.date %>"><%= new Date(metrics.latestRun.date).toISOString().slice(0, 10) %></span>
+          <% } %>
+        </span>
+      </div>
+    </section>
+
+    <section class="trend-charts" aria-label="Trend charts">
+      <figure class="chart-card">
+        <figcaption>Pass rate</figcaption>
+        <div class="chart-container">
+          <canvas id="passRateChart" role="img" aria-label="Pass rate percentage over time">Pass rate chart requires JavaScript.</canvas>
+        </div>
+      </figure>
+      <figure class="chart-card">
+        <figcaption>Test outcomes</figcaption>
+        <div class="chart-container">
+          <canvas id="outcomeChart" role="img" aria-label="Test outcomes per run">Test outcome chart requires JavaScript.</canvas>
+        </div>
+      </figure>
+      <figure class="chart-card">
+        <figcaption>Run duration</figcaption>
+        <div class="chart-container">
+          <canvas id="durationChart" role="img" aria-label="Run duration in minutes over time">Duration chart requires JavaScript.</canvas>
+        </div>
+      </figure>
+    </section>
+
+    <section class="chip trend-tests">
+      <div class="chip-header trend-tests-header">
+        <h2>Test results</h2>
+        <div class="test-controls">
+          <label class="visually-hidden" for="testSearch">Search tests</label>
+          <input type="search" id="testSearch" placeholder="Search by test, file, or project">
+          <label class="visually-hidden" for="testOutcome">Filter by outcome</label>
+          <select id="testOutcome">
+            <option value="all">All outcomes</option>
+            <option value="failing">Failing now</option>
+            <option value="flaky">Flaky history</option>
+            <option value="passing">Passing now</option>
+          </select>
+          <span class="test-count" id="visibleTestCount"><%= testRows.length %> tests</span>
+        </div>
+      </div>
+      <div class="chip-body chip-body-no-insets">
+        <% if (testRows.length === 0) { %>
+        <p class="trend-tests-empty">No tests match the selected filters.</p>
+        <% } else { %>
+        <div class="table-scroll">
+          <table class="trend-table">
+            <caption class="visually-hidden">Test results aggregated across the selected runs. Use the column headers to sort.</caption>
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" data-sort="title">Test</button></th>
+                <th scope="col"><button type="button" data-sort="project">Project</button></th>
+                <th scope="col"><button type="button" data-sort="runs">Runs</button></th>
+                <th scope="col"><button type="button" data-sort="passRate">Pass rate</button></th>
+                <th scope="col"><button type="button" data-sort="failed">Failed</button></th>
+                <th scope="col"><button type="button" data-sort="flaky">Flaky</button></th>
+                <th scope="col"><button type="button" data-sort="streak">Failing streak</button></th>
+                <th scope="col"><button type="button" data-sort="lastOutcome">Last outcome</button></th>
+                <th scope="col"><button type="button" data-sort="lastDate">Last run</button></th>
+              </tr>
+            </thead>
+            <tbody id="trendTestRows">
+              <% testRows.forEach(row => { %>
+              <%
+                const derivedOutcome = row.consecutiveFailures > 0 ? 'failing' : (row.flaky > 0 ? 'flaky' : 'passing');
+                const outcomeLabels = { expected: 'Passed', unexpected: 'Failed', flaky: 'Flaky', skipped: 'Skipped' };
+              %>
+              <tr class="trend-row trend-row-<%= derivedOutcome %>"
+                  data-outcome="<%= derivedOutcome %>"
+                  data-search="<%= `${row.title} ${row.fileLabel ?? ''} ${row.project ?? ''}`.toLowerCase() %>"
+                  data-title="<%= row.title.toLowerCase() %>"
+                  data-project="<%= (row.project ?? '').toLowerCase() %>"
+                  data-runs="<%= row.runs %>"
+                  data-pass-rate="<%= row.passRate ?? 101 %>"
+                  data-failed="<%= row.failed %>"
+                  data-flaky="<%= row.flaky %>"
+                  data-streak="<%= row.consecutiveFailures %>"
+                  data-last-outcome="<%= row.lastOutcome ?? '' %>"
+                  data-last-date="<%= row.lastDate %>">
+                <td class="cell-test">
+                  <span class="test-title"><%= row.title %></span>
+                  <span class="test-file"><%= row.fileLabel ?? '' %></span>
+                </td>
+                <td><%= row.project ?? '—' %></td>
+                <td data-sort-value="<%= row.runs %>"><%= row.runs %></td>
+                <td data-sort-value="<%= row.passRate ?? 101 %>" class="<%= row.passRate !== null && row.passRate < 90 ? 'metric-bad' : '' %>">
+                  <%= row.passRate === null ? '—' : `${row.passRate}%` %>
+                </td>
+                <td data-sort-value="<%= row.failed %>"><%= row.failed %></td>
+                <td data-sort-value="<%= row.flaky %>"><%= row.flaky %></td>
+                <td data-sort-value="<%= row.consecutiveFailures %>">
+                  <%= row.consecutiveFailures > 0 ? row.consecutiveFailures : '—' %>
+                </td>
+                <td data-sort-value="<%= row.lastOutcome ?? '' %>" class="outcome outcome-<%= row.lastOutcome ?? 'unknown' %>">
+                  <%= outcomeLabels[row.lastOutcome] ?? 'Unknown' %>
+                </td>
+                <td data-sort-value="<%= row.lastDate %>">
+                  <% if (row.lastRunPath) { %>
+                  <a href="/reports/<%= row.lastRunPath %>/" class="run-link" data-date-in-ms="<%= row.lastDate %>"><%= new Date(row.lastDate).toISOString().slice(0, 10) %></a>
+                  <% } else { %>
+                  —
+                  <% } %>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
+      </div>
+    </section>
+
+    <script type="application/json" id="trends-data"><%- JSON.stringify({ runs }).replace(/</g, '\\u003c') %></script>
+    <% } %>
+  </main>
+</body>
+
+</html>

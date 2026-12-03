@@ -350,7 +350,7 @@ function convertDatesFromUtcToLocal() {
  * @summary Sets up client-side filtering and sorting for the test table.
  * @returns {void}
  */
-function setupTestTable() {
+export function setupTestTable() {
   const tbody = document.getElementById('trendTestRows');
   const search = document.getElementById('testSearch');
   const outcome = document.getElementById('testOutcome');
@@ -464,8 +464,13 @@ function setupTestTable() {
         active ? (state.direction === 1 ? 'ascending' : 'descending') : 'none'
       );
       button.classList.toggle('sorted', active);
-      button.dataset.direction =
-        active && state.direction === -1 ? 'descending' : 'ascending';
+
+      if (active) {
+        button.dataset.direction =
+          state.direction === 1 ? 'ascending' : 'descending';
+      } else {
+        delete button.dataset.direction;
+      }
     }
   }
 

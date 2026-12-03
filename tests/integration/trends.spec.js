@@ -293,6 +293,10 @@ describe('GET /trends', () => {
       expect(response.text).toContain('Test Trends');
       expect(response.text).toContain('Trend failing test');
       expect(response.text).toContain('Trend passing test');
+      expect(response.text).toContain('Latest run at a glance');
+      expect(response.text).toContain('Trends over time');
+      expect(response.text).toContain('One row per test and project');
+      expect(response.text).toContain('Percentage of non-skipped tests');
       expect(response.text).toContain('id="passRateChart"');
       expect(response.text).toContain('id="outcomeChart"');
       expect(response.text).toContain('id="durationChart"');

@@ -75,112 +75,164 @@
     </div>
 
     <% if (runs.length === 0) { %>
-    <div class="chip">
-      <div class="chip-header">
-        <h2>No trend data yet</h2>
-      </div>
-      <div class="chip-body">
-        <p>No published runs match the selected filters.</p>
-        <p>New runs publish a compact <code>test-summary.json</code>. Older runs are read from the report embedded in each published Playwright report.</p>
-      </div>
-    </div>
+    <section class="trend-section" aria-labelledby="emptyTrendsHeading">
+      <header class="trend-section-header">
+        <span class="trend-section-kicker">No data</span>
+        <h3 id="emptyTrendsHeading">No trend data yet</h3>
+        <p class="trend-section-explainer">
+          No published runs match the selected filters. New runs publish a
+          compact <code>test-summary.json</code>; older runs are read from the
+          report embedded in each published Playwright report.
+        </p>
+      </header>
+    </section>
     <% } else { %>
-    <section class="trend-metrics" aria-label="Latest run summary">
-      <div class="metric-card">
-        <span class="metric-label">Runs</span>
-        <span class="metric-value"><%= metrics.runCount %></span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Latest pass rate</span>
-        <span class="metric-value <%= metrics.latestPassRate !== null && metrics.latestPassRate < 90 ? 'metric-bad' : 'metric-good' %>">
-          <%= metrics.latestPassRate === null ? '—' : `${metrics.latestPassRate}%` %>
-        </span>
-        <% if (metrics.passRateDelta !== null) { %>
-        <span class="metric-detail <%= metrics.passRateDelta < 0 ? 'metric-bad' : 'metric-good' %>">
-          <%= metrics.passRateDelta >= 0 ? '+' : '' %><%= metrics.passRateDelta %> pts vs previous
-        </span>
-        <% } %>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Overall pass rate</span>
-        <span class="metric-value"><%= metrics.overallPassRate === null ? '—' : `${metrics.overallPassRate}%` %></span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Failing tests</span>
-        <span class="metric-value <%= metrics.failingTests > 0 ? 'metric-bad' : 'metric-good' %>"><%= metrics.failingTests %></span>
-        <span class="metric-detail">failing in the latest run</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Flaky tests</span>
-        <span class="metric-value <%= metrics.flakyTests > 0 ? 'metric-warn' : 'metric-good' %>"><%= metrics.flakyTests %></span>
-        <span class="metric-detail">at least once</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Unique tests</span>
-        <span class="metric-value"><%= metrics.uniqueTests %></span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Latest duration</span>
-        <span class="metric-value">
-          <%= metrics.latestRun && metrics.latestRun.durationMinutes !== null ? `${metrics.latestRun.durationMinutes} min` : '—' %>
-        </span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Latest run</span>
-        <span class="metric-value metric-run">
-          <% if (metrics.latestRun) { %>
-          <a href="/reports/<%= metrics.latestRun.path %>/">#<%= metrics.latestRun.runNumber ?? '—' %><%= metrics.latestRun.runAttempt && metrics.latestRun.runAttempt !== '1' ? `.${metrics.latestRun.runAttempt}` : '' %></a>
-          <% } else { %>
-          —
+    <section class="trend-section" aria-labelledby="overviewHeading">
+      <header class="trend-section-header">
+        <span class="trend-section-kicker">Metrics</span>
+        <h3 id="overviewHeading">Latest run at a glance</h3>
+        <p class="trend-section-explainer">
+          A snapshot of the newest run matching your filters. Pass rate only
+          counts passed, failed, and flaky tests; skipped tests are excluded.
+          The delta compares this run with the previous matching run.
+        </p>
+      </header>
+      <div class="trend-metrics">
+        <div class="metric-card">
+          <span class="metric-label">Runs</span>
+          <span class="metric-value"><%= metrics.runCount %></span>
+          <span class="metric-detail">matching the filters</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Latest pass rate</span>
+          <span class="metric-value <%= metrics.latestPassRate !== null && metrics.latestPassRate < 90 ? 'metric-bad' : 'metric-good' %>">
+            <%= metrics.latestPassRate === null ? '—' : `${metrics.latestPassRate}%` %>
+          </span>
+          <% if (metrics.passRateDelta !== null) { %>
+          <span class="metric-detail <%= metrics.passRateDelta < 0 ? 'metric-bad' : 'metric-good' %>">
+            <%= metrics.passRateDelta >= 0 ? '+' : '' %><%= metrics.passRateDelta %> pts vs previous
+          </span>
           <% } %>
-        </span>
-        <span class="metric-detail">
-          <% if (metrics.latestRun) { %>
-          <span data-date-in-ms="<%= metrics.latestRun.date %>"><%= new Date(metrics.latestRun.date).toISOString().slice(0, 10) %></span>
-          <% } %>
-        </span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Overall pass rate</span>
+          <span class="metric-value"><%= metrics.overallPassRate === null ? '—' : `${metrics.overallPassRate}%` %></span>
+          <span class="metric-detail">across all matching runs</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Failing tests</span>
+          <span class="metric-value <%= metrics.failingTests > 0 ? 'metric-bad' : 'metric-good' %>"><%= metrics.failingTests %></span>
+          <span class="metric-detail">failing in the latest run</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Flaky tests</span>
+          <span class="metric-value <%= metrics.flakyTests > 0 ? 'metric-warn' : 'metric-good' %>"><%= metrics.flakyTests %></span>
+          <span class="metric-detail">at least once</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Unique tests</span>
+          <span class="metric-value"><%= metrics.uniqueTests %></span>
+          <span class="metric-detail">per test and project</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Latest duration</span>
+          <span class="metric-value">
+            <%= metrics.latestRun && metrics.latestRun.durationMinutes !== null ? `${metrics.latestRun.durationMinutes} min` : '—' %>
+          </span>
+          <span class="metric-detail">report wall-clock time</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Latest run</span>
+          <span class="metric-value metric-run">
+            <% if (metrics.latestRun) { %>
+            <a href="/reports/<%= metrics.latestRun.path %>/">#<%= metrics.latestRun.runNumber ?? '—' %><%= metrics.latestRun.runAttempt && metrics.latestRun.runAttempt !== '1' ? `.${metrics.latestRun.runAttempt}` : '' %></a>
+            <% } else { %>
+            —
+            <% } %>
+          </span>
+          <span class="metric-detail">
+            <% if (metrics.latestRun) { %>
+            <span data-date-in-ms="<%= metrics.latestRun.date %>"><%= new Date(metrics.latestRun.date).toISOString().slice(0, 10) %></span>
+            <% } %>
+          </span>
+        </div>
       </div>
     </section>
 
-    <section class="trend-charts" aria-label="Trend charts">
-      <figure class="chart-card">
-        <figcaption>Pass rate</figcaption>
-        <div class="chart-container">
-          <canvas id="passRateChart" role="img" aria-label="Pass rate percentage over time">Pass rate chart requires JavaScript.</canvas>
-        </div>
-      </figure>
-      <figure class="chart-card">
-        <figcaption>Test outcomes</figcaption>
-        <div class="chart-container">
-          <canvas id="outcomeChart" role="img" aria-label="Test outcomes per run">Test outcome chart requires JavaScript.</canvas>
-        </div>
-      </figure>
-      <figure class="chart-card">
-        <figcaption>Run duration</figcaption>
-        <div class="chart-container">
-          <canvas id="durationChart" role="img" aria-label="Run duration in minutes over time">Duration chart requires JavaScript.</canvas>
-        </div>
-      </figure>
+    <section class="trend-section" aria-labelledby="chartsHeading">
+      <header class="trend-section-header">
+        <span class="trend-section-kicker">Charts</span>
+        <h3 id="chartsHeading">Trends over time</h3>
+        <p class="trend-section-explainer">
+          Each point or bar is one published run, oldest to newest. Select a
+          point to open that run's report.
+        </p>
+      </header>
+      <div class="trend-charts">
+        <figure class="chart-card">
+          <figcaption>Pass rate</figcaption>
+          <p class="chart-explainer">
+            Percentage of non-skipped tests that passed without retries. A
+            higher value is better; a drop usually means new failures or newly
+            flaky tests.
+          </p>
+          <div class="chart-container">
+            <canvas id="passRateChart" role="img" aria-label="Pass rate percentage over time">Pass rate chart requires JavaScript.</canvas>
+          </div>
+        </figure>
+        <figure class="chart-card">
+          <figcaption>Test outcomes</figcaption>
+          <p class="chart-explainer">
+            Results for every test in each run. Watch for failed and flaky
+            segments growing. Skipped tests are shown separately and do not
+            affect the pass rate.
+          </p>
+          <div class="chart-container">
+            <canvas id="outcomeChart" role="img" aria-label="Test outcomes per run">Test outcome chart requires JavaScript.</canvas>
+          </div>
+        </figure>
+        <figure class="chart-card">
+          <figcaption>Run duration</figcaption>
+          <p class="chart-explainer">
+            Total wall-clock time for each run. Duration also depends on
+            parallelism and suite size, so compare runs with similar filters. A
+            steady rise can signal slower tests or extra retries.
+          </p>
+          <div class="chart-container">
+            <canvas id="durationChart" role="img" aria-label="Run duration in minutes over time">Duration chart requires JavaScript.</canvas>
+          </div>
+        </figure>
+      </div>
     </section>
 
-    <section class="chip trend-tests">
-      <div class="chip-header trend-tests-header">
-        <h2>Test results</h2>
-        <div class="test-controls">
-          <label class="visually-hidden" for="testSearch">Search tests</label>
-          <input type="search" id="testSearch" placeholder="Search by test, file, or project">
-          <label class="visually-hidden" for="testOutcome">Filter by outcome</label>
-          <select id="testOutcome">
-            <option value="all">All outcomes</option>
-            <option value="failing">Failing now</option>
-            <option value="flaky">Flaky history</option>
-            <option value="passing">Passing now</option>
-          </select>
-          <span class="test-count" id="visibleTestCount"><%= testRows.length %> tests</span>
+    <section class="trend-section" aria-labelledby="resultsHeading">
+      <header class="trend-section-header">
+        <div class="trend-section-header-row">
+          <div class="trend-section-heading">
+            <span class="trend-section-kicker">Table</span>
+            <h3 id="resultsHeading">Test results</h3>
+          </div>
+          <div class="test-controls">
+            <label class="visually-hidden" for="testSearch">Search tests</label>
+            <input type="search" id="testSearch" placeholder="Search by test, file, or project">
+            <label class="visually-hidden" for="testOutcome">Filter by outcome</label>
+            <select id="testOutcome">
+              <option value="all">All outcomes</option>
+              <option value="failing">Failing now</option>
+              <option value="flaky">Flaky history</option>
+              <option value="passing">Passing now</option>
+            </select>
+            <span class="test-count" id="visibleTestCount"><%= testRows.length %> tests</span>
+          </div>
         </div>
-      </div>
-      <div class="chip-body chip-body-no-insets">
-        <% if (testRows.length === 0) { %>
+        <p class="trend-section-explainer">
+          One row per test and project, aggregated across the filtered runs.
+          Pass rate is passed ÷ (passed + failed + flaky); skipped runs are
+          excluded. Failing streak counts the consecutive most recent runs
+          without a pass.
+        </p>
+      </header>
+      <% if (testRows.length === 0) { %>
         <p class="trend-tests-empty">No tests match the selected filters.</p>
         <% } else { %>
         <div class="table-scroll">
@@ -246,8 +298,7 @@
             </tbody>
           </table>
         </div>
-        <% } %>
-      </div>
+      <% } %>
     </section>
 
     <script type="application/json" id="trends-data"><%- JSON.stringify({ runs }).replace(/</g, '\\u003c') %></script>
